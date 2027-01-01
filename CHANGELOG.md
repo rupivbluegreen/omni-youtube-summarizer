@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2027-01-01
+
+### Added
+- Optional text-only Deftrouter summaries with a separate key, model selection and streaming token counts. Adds host access to `api.deftrouter.com`.
+
+### Fixed
+- Read the current YouTube transcript panel as well as the older segment renderer. Skip thumbnail requests for text-only summaries.
+
 ## [1.2.3] - 2026-04-18
 
 ### Fixed

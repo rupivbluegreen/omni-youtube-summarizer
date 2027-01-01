@@ -11,7 +11,7 @@ chrome.storage.sync.get().then((all) => {
   const hasCreds = (() => {
     if (!activeProvider) return false;
     if (activeProvider === 'anthropic') return !!hasAnthropicKey;
-    if (activeProvider === 'openai' || activeProvider === 'gemini') return !!providerCfg.apiKey;
+    if (['openai', 'gemini', 'deftrouter'].includes(activeProvider)) return !!providerCfg.apiKey;
     if (activeProvider === 'ollama') return true; // baseUrl has a default
     return false;
   })();
@@ -23,6 +23,8 @@ chrome.storage.sync.get().then((all) => {
     const label =
       activeProvider === 'anthropic'
         ? 'Anthropic'
+        : activeProvider === 'deftrouter'
+        ? 'Deftrouter'
         : activeProvider === 'openai'
         ? 'OpenAI'
         : activeProvider === 'gemini'

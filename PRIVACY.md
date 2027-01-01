@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Effective date:** 2026-04-17
+**Effective date:** 2027-01-01
 
 ## What data is collected by this extension
 
@@ -12,15 +12,16 @@ When you click **Summarize** on a YouTube video:
 
 1. The video's **transcript** is extracted from the YouTube page you are currently viewing. Extraction happens entirely in your browser — either by reading YouTube's already-rendered transcript panel, by calling YouTube's own internal transcript API at `youtube.com/youtubei/v1/get_transcript`, or by parsing caption URLs from the page HTML.
 
-2. If you have enabled **Include video thumbnails**, the extension fetches chapter thumbnails (or the main thumbnail) from `i.ytimg.com` — YouTube's public thumbnail CDN.
+2. If your provider supports images and you have enabled **Include video thumbnails**, the extension fetches chapter thumbnails (or the main thumbnail) from `i.ytimg.com` — YouTube's public thumbnail CDN.
 
 3. The transcript, the video title, the video channel name, and (if enabled) the thumbnails are sent directly from your browser to the LLM provider **you have selected in Settings**. One of:
    - **Anthropic** — `api.anthropic.com` · [privacy policy](https://www.anthropic.com/legal/privacy)
    - **OpenAI** — `api.openai.com` · [privacy policy](https://openai.com/policies/privacy-policy)
+   - **Deftrouter** — `api.deftrouter.com` · [privacy policy](https://api.deftrouter.com/privacy-policy) · transcript and video metadata only, no thumbnails
    - **Google Gemini** — `generativelanguage.googleapis.com` · [privacy policy](https://policies.google.com/privacy)
    - **Ollama (local)** — the base URL you've configured (typically `http://localhost:11434`). Data never leaves your machine.
 
-4. The provider returns a summary, which is rendered in the side panel. Nothing is cached or persisted by the extension.
+4. The provider returns a summary, which is rendered in the side panel. The summary is not saved. Transcripts are cached locally in Chrome for 24 hours.
 
 ## Where your API keys live
 
@@ -29,6 +30,7 @@ Your API keys are stored in `chrome.storage.sync` under the provider key:
 ```
 providers.anthropic.apiKey
 providers.openai.apiKey
+providers.deftrouter.apiKey
 providers.gemini.apiKey
 ```
 
