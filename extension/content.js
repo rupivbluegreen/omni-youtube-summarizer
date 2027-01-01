@@ -216,15 +216,15 @@
   }
 
   function scrapeTranscriptSegments() {
-    return document.querySelectorAll(
-      'ytd-transcript-segment-renderer, ytd-transcript-segment-list-renderer ytd-transcript-segment-renderer'
-    );
+    const current = document.querySelectorAll('transcript-segment-view-model');
+    return current.length ? current : document.querySelectorAll('ytd-transcript-segment-renderer');
   }
 
   function segmentsToText(nodes) {
     return Array.from(nodes)
       .map((n) => {
         const el =
+          n.querySelector('span.ytAttributedStringHost') ||
           n.querySelector('.segment-text') ||
           n.querySelector('yt-formatted-string.segment-text') ||
           n.querySelector('yt-formatted-string');
@@ -573,7 +573,8 @@
       transcript = await getTranscript(videoId);
       title = getVideoTitle();
       channel = getChannelName();
-      images = await getImages(videoId);
+      const { activeProvider, includeImages } = await chrome.storage.sync.get(['activeProvider', 'includeImages']);
+      images = includeImages && activeProvider !== 'deftrouter' ? await getImages(videoId) : [];
       if (images.length) log(`collected ${images.length} image(s)`);
     } catch (e) {
       showPanel('error', e?.message || String(e));

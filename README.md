@@ -1,13 +1,13 @@
 # Omni YouTube Summarizer
 
-A Chrome extension that summarizes YouTube videos with your choice of LLM — **Claude, GPT, Gemini, or local Ollama**. Multi-modal: can attach chapter thumbnails alongside the transcript. No backend, no data collection — your API key stays in your browser.
+A Chrome extension that summarizes YouTube videos with your choice of LLM — **Claude, GPT, Gemini, Deftrouter, or local Ollama**. Multi-modal: can attach chapter thumbnails alongside the transcript. No backend, no data collection — your API key stays in your browser.
 
 [![CI](https://github.com/rupivbluegreen/omni-youtube-summarizer/actions/workflows/ci.yml/badge.svg)](https://github.com/rupivbluegreen/omni-youtube-summarizer/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/rupivbluegreen/omni-youtube-summarizer?sort=semver)](https://github.com/rupivbluegreen/omni-youtube-summarizer/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/rupivbluegreen/omni-youtube-summarizer/total)](https://github.com/rupivbluegreen/omni-youtube-summarizer/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue.svg)](https://developer.chrome.com/docs/extensions/mv3/intro/)
-[![Providers](https://img.shields.io/badge/Providers-4-green.svg)](#providers)
+[![Providers](https://img.shields.io/badge/Providers-5-green.svg)](#providers)
 [![Stars](https://img.shields.io/github/stars/rupivbluegreen/omni-youtube-summarizer?style=social)](https://github.com/rupivbluegreen/omni-youtube-summarizer/stargazers)
 
 ![Demo](store-assets/screenshots/demo.gif)
@@ -26,7 +26,7 @@ A Chrome extension that summarizes YouTube videos with your choice of LLM — **
 
 ## Features
 
-- **BYO model** — pick one of: Anthropic Claude, OpenAI GPT, Google Gemini, or Ollama (local). Switch anytime in Settings.
+- **BYO model** — pick one of: Anthropic Claude, OpenAI GPT, Google Gemini, Deftrouter, or Ollama (local). Switch anytime in Settings.
 - **Multi-modal** — optional: sends chapter thumbnails (or the main thumbnail) to vision-capable models for visually-grounded summaries.
 - **Inline button** in YouTube's action row (next to Like / Share / Download).
 - **Structured output**: TL;DR, Key Points, Takeaways — in a side panel.
@@ -64,6 +64,7 @@ Panel controls: `↻` regenerate · `⎘` copy markdown · `✕` close.
 |---|---|---|---|
 | **Anthropic** (Claude) | [console.anthropic.com](https://console.anthropic.com/settings/keys) | Yes (all models) | Default. Haiku 4.5 is fastest/cheapest. |
 | **OpenAI** (GPT) | [platform.openai.com](https://platform.openai.com/api-keys) | Yes (GPT-4o family) | GPT-4o-mini is a solid default. |
+| **Deftrouter** | Separate API key | No | Text only. Select a chat model or enter a model ID. Set a spending limit on the key before use. |
 | **Google Gemini** | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | Yes (all recent) | Gemini 2.0 Flash is fast and free-tier friendly. |
 | **Ollama** (local) | — | Depends on model (e.g., `llava`, `llama3.2-vision`) | Requires `OLLAMA_ORIGINS=chrome-extension://*` set before `ollama serve`. |
 
@@ -111,10 +112,11 @@ Schema (in `chrome.storage.sync`):
 
 ```js
 {
-  activeProvider: 'anthropic' | 'openai' | 'gemini' | 'ollama',
+  activeProvider: 'anthropic' | 'openai' | 'deftrouter' | 'gemini' | 'ollama',
   providers: {
     anthropic: { apiKey, model },
     openai:    { apiKey, model },
+    deftrouter: { apiKey, model },
     gemini:    { apiKey, model },
     ollama:    { baseUrl, model },
   },

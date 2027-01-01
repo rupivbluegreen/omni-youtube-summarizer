@@ -49,6 +49,15 @@ const PROVIDERS = {
     supportsVision: true,
     call: callOpenAI,
   },
+  deftrouter: {
+    label: 'Deftrouter',
+    needsApiKey: true,
+    needsBaseUrl: false,
+    defaultModel: 'gpt-6.3-astra',
+    modelOptions: ['gpt-6.3-astra'],
+    supportsVision: false,
+    call: callDeftrouter,
+  },
   gemini: {
     label: 'Google Gemini',
     needsApiKey: true,
@@ -159,16 +168,18 @@ async function summarize({ transcript, title, channel, images = [] }, onDelta = 
 
   const providerCfg = cfg.providers?.[cfg.activeProvider] || {};
 
+  // Keep the legacy limit for existing providers. The new endpoint applies its own context limit.
   const MAX_CHARS = 500_000;
   const clipped =
-    transcript.length > MAX_CHARS
+    cfg.activeProvider !== 'deftrouter' && transcript.length > MAX_CHARS
       ? transcript.slice(0, MAX_CHARS) + '\n\n[Transcript truncated]'
       : transcript;
 
   const system = (cfg.customPrompt && cfg.customPrompt.trim()) || DEFAULT_PROMPT;
 
   let imageSection = '';
-  if (images.length && cfg.includeImages) {
+  const attachImages = cfg.includeImages && provider.supportsVision;
+  if (images.length && attachImages) {
     const labels = images
       .map((img, i) => {
         const ts =
@@ -182,7 +193,7 @@ async function summarize({ transcript, title, channel, images = [] }, onDelta = 
   }
   const userText = `Video title: "${title}"\nChannel: ${channel || 'unknown'}${imageSection}\nTranscript:\n${clipped}`;
 
-  const effectiveImages = cfg.includeImages ? images : [];
+  const effectiveImages = attachImages ? images : [];
 
   return provider.call(providerCfg, { system, userText, images: effectiveImages, onDelta });
 }
@@ -283,9 +294,17 @@ async function callAnthropic(cfg, { system, userText, images, onDelta }) {
   });
 }
 
-async function callOpenAI(cfg, { system, userText, images, onDelta }) {
-  if (!cfg.apiKey) throw new Error('OpenAI API key not set.');
-  const model = cfg.model || PROVIDERS.openai.defaultModel;
+function callOpenAI(cfg, input) {
+  return streamChat('openai', 'OpenAI', 'https://api.openai.com/v1/chat/completions', cfg, input);
+}
+
+function callDeftrouter(cfg, input) {
+  return streamChat('deftrouter', 'Deftrouter', 'https://api.deftrouter.com/v1/chat/completions', cfg, input);
+}
+
+async function streamChat(provider, label, url, cfg, { system, userText, images, onDelta }) {
+  if (!cfg.apiKey) throw new Error(label + ' API key not set.');
+  const model = cfg.model || PROVIDERS[provider].defaultModel;
 
   const userContent = images.length
     ? [
@@ -297,8 +316,9 @@ async function callOpenAI(cfg, { system, userText, images, onDelta }) {
       ]
     : userText;
 
-  return withStreamTimeout('OpenAI', async (t) => {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+  return withStreamTimeout(label, async (t) => {
+    const res = await fetch(url, {
+      ...(provider === 'deftrouter' ? { redirect: 'error' } : {}),
       method: 'POST',
       signal: t.signal,
       headers: {
@@ -316,7 +336,7 @@ async function callOpenAI(cfg, { system, userText, images, onDelta }) {
         stream_options: { include_usage: true },
       }),
     });
-    if (!res.ok) throw await apiError(res, 'OpenAI');
+    if (!res.ok) throw await apiError(res, label);
 
     let summary = '';
     let usage = null;
@@ -336,7 +356,7 @@ async function callOpenAI(cfg, { system, userText, images, onDelta }) {
         };
       }
     }
-    return { summary, usage, model: finalModel, provider: 'openai' };
+    return { summary, usage, model: finalModel, provider };
   });
 }
 

@@ -12,6 +12,10 @@ const HINTS = {
     provider: 'GPT models. Requires API key from platform.openai.com.',
     apiKey: 'Your OpenAI API key. Starts with sk-.',
   },
+  deftrouter: {
+    provider: 'Transcript only. Pick a chat model or enter its ID. Usage is billed to your account.',
+    apiKey: 'Use a separate Deftrouter key with a spending limit.',
+  },
   gemini: {
     provider: 'Google Gemini models. Get a key at aistudio.google.com/apikey.',
     apiKey: 'Your Google AI Studio API key.',
@@ -85,6 +89,7 @@ function renderFieldsForProvider(providerKey) {
     $('baseUrl').placeholder = p.defaultBaseUrl || '';
   }
 
+  $('includeImages').disabled = !p.supportsVision;
   populateModelSelect(providerKey);
 }
 
